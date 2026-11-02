@@ -29,6 +29,7 @@ team](#de-bieb) in, zoals in Canva of Google Docs: een collega kan het openen en
 | [Icon Finder](tools/icons.html) | 1.690 lijniconen, te zoeken in het Nederlands of Engels; los of in de zeshoek, in de merkkleuren | SVG, PNG (128 tot 2048 px), kopiëren om te plakken |
 | [Nieuwsbrief Maker](tools/nieuwsbrief.html) | Nieuwsbrieven en mails in de huisstijl, blok voor blok; foto's en iconen gaan vanzelf online. Met een [handleiding voor Brevo](tools/brevo-handleiding.html) | HTML om in Brevo te plakken (kopiëren of .html) |
 | [Brand Styleguide](tools/styleguide.html) | Het brandbook digitaal: kleurwaarden kopiëren, logo's downloaden, contrast checken, zoeken in alle richtlijnen | bewerkbare PDF met lagen (Canva, Illustrator), logo-pakket (SVG en PNG), kleuren als ASE en JSON |
+| [URL Verkorter](tools/links.html) | Korte links die na 14 tot 60 dagen vanzelf stoppen, met de links van het hele team en hun kliks. Zie [URL Verkorter](#url-verkorter) | korte link (kopiëren) |
 
 Alle PDF's hebben **echte tekst** in ingesloten Pure Minds Sans, met per gewicht een
 eigen fontnaam (te selecteren en aan te passen in Canva, Acrobat of
@@ -62,9 +63,11 @@ index.html                    de hub: maken (een kaart per tool) en checken (de 
 login.html                    inloggen, account maken, wachtwoord vergeten (js/login.js, css/login.css)
 bieb.html                     alle ontwerpen van het team: zoeken, kopie, versies, prullenbak (js/bieb.js, css/bieb.css)
 supabase/teambieb.sql         de database van Supabase: teamlijst, ontwerpen, versies, reservekopie, beveiliging
+supabase/korte-links.sql      de korte links van de URL Verkorter: tabel, vervaldatum, opzoeken, opruimen
 email/                        de e-mailtemplate voor Brevo, met plaatjes in email/img/
 uploads/                      de server van de hub (Vercel, Root Directory uploads): foto's
-                              online zetten (Vercel Blob) en de AI (Claude); zie uploads/README.md
+                              online zetten (Vercel Blob), de AI (Claude) en korte links doorsturen
+                              (/s/<naam>); zie uploads/README.md
 handtekeningen/                de e-mailhandtekeningen: index.html (kies je naam) en
                               een pagina per collega; plaatjes in assets/handtekeningen/
 tools/
@@ -74,6 +77,7 @@ tools/
   icons.html                  Icon Finder
   styleguide.html             Brand Styleguide
   nieuwsbrief.html            Nieuwsbrief Maker
+  links.html                  URL Verkorter
   brevo-handleiding.html      handleiding: van de Nieuwsbrief Maker naar Brevo, stap voor stap
 css/
   global.css                  gedeeld designsysteem (kleuren, Pure Minds Sans, kaarten,
@@ -88,6 +92,7 @@ css/
   icons.css                   Icon Finder
   styleguide.css              Brand Styleguide
   newsletter.css              Nieuwsbrief Maker
+  links.css                   URL Verkorter
   handleiding.css             handleidingen (leespagina)
 js/
   login.js                    de inlogpagina: inloggen, account maken, wachtwoord vergeten en kiezen
@@ -121,6 +126,8 @@ js/
   newsletter/email.js         de HTML van een mail uit blokken (PMEmail, ook in Node getest)
   newsletter/app.js           Nieuwsbrief Maker: blokken, preview, uploaden, iconen, kopiëren
   newsletter/help.js          [?]-uitleg, rondleiding en sneltoetsen (PM_HELP.newsletter)
+  links/links.js              de korte links in Supabase, en het rekenwerk: link, naam, tot wanneer (PM.links)
+  links/app.js                URL Verkorter: formulier, kopiëren, de links van het team, stoppen
   document/app.js             editor, blokken en paginering
   document/model.js           bedragen, totalen en de controle op voorbeeldtekst (zonder DOM)
   document/help.js            [?]-uitleg, rondleiding en sneltoetsen (PM_HELP.document)
@@ -168,7 +175,7 @@ scripts/icon-words/           nl.json (Nederlands woordenboek), remix-tags.json
 server/server.js              kleine statische server (npm start, Render)
 tests/                        unittests van de editor-bouwstenen, de Insta Post Maker, de Document Maker,
                               de Presentation Maker, het voorstel, de positionering, de PowerPoint-schrijver,
-                              de Brand Styleguide en de PDF-export (npm test)
+                              de Brand Styleguide, de URL Verkorter en de PDF-export (npm test)
 ```
 
 ## Een tool toevoegen
@@ -1300,6 +1307,46 @@ alleen tekst, foto's, iconen en links aan. De HTML komt uit
   je de HTML in een campagne plakt, test en verstuurt.
 - **Opslaan:** vanzelf in de bieb van het team, met een kopie in deze browser (`pm-newsletter-v1`).
 
+## URL Verkorter
+
+Korte links voor campagnes, mails en posts, zonder account bij een andere dienst
+(`tools/links.html`). Een korte link is
+`https://pure-minds-tool-hub.vercel.app/s/<naam>` en stopt vanzelf na de gekozen tijd.
+
+- **Maken:** plak de lange link (zonder `https://` mag ook), kies eventueel een eigen naam
+  (`actie-klant`; leeg = een code van 6 tekens zonder letters die op elkaar lijken, zoals
+  `k7m3xq`) en hoe lang hij werkt: 14, 30, 45 of 60 dagen. De tool kijkt tijdens het typen of
+  de naam vrij is. Na het maken staat de korte link meteen op je klembord.
+- **Tot wanneer:** tot en met de laatste dag, Nederlandse tijd. 30 dagen = vandaag plus 30 hele
+  dagen; om middernacht daarna werkt hij niet meer. De database zet die datum zelf
+  (`expires_at`), niet de browser.
+- **Doorsturen** (`uploads/api/go.js`): `/s/<naam>` gaat naar de server van de hub (Vercel, in
+  Dublin, naast Supabase). Die vraagt Supabase waar hij heen gaat (`open_short_link`, zonder
+  inloggen) en stuurt door met een **302**, zonder cache. Geen 301: een browser onthoudt een 301
+  voor altijd, dan blijft een verlopen link daar werken. Hoofdletters en een leesteken erachter
+  (uit een zin gekopieerd) mogen. De kliks tellen mee; een linkcheck (`HEAD`) niet. Ook een
+  voorbeeldje van LinkedIn of WhatsApp telt als klik.
+- **Verlopen, gestopt of onbekend:** dan een pagina in de huisstijl, *Deze link is verlopen*
+  (met de laatste dag), *Deze link werkt niet meer* of *Deze link bestaat niet*, met een knop naar
+  pureminds.nl (410 of 404, `noindex`).
+- **Links van het team:** alle links, nieuwste eerst, met wie hem maakte, de kliks en hoe lang hij
+  nog werkt (*laatste dag* in magenta). *Van mij* toont alleen je eigen links. **Stop** zet een
+  link meteen uit, met *ongedaan maken*; een gestopte link kun je weer aanzetten zolang hij nog
+  niet verlopen is.
+- **Opruimen:** elke nacht om 3:00 gooit de database links weg die meer dan 30 dagen verlopen of
+  gestopt zijn (`pg_cron`, `korte-links-opruimen`). Zolang zie je ze grijs in de lijst. De naam
+  van een verlopen of gestopte link kun je meteen opnieuw kiezen; de oude maakt dan plaats.
+- **Beveiliging** (`supabase/korte-links.sql`): alleen een ingelogde collega van de teamlijst
+  maakt, ziet en stopt links. Je geeft alleen de link, de naam en het aantal dagen op; wie,
+  wanneer en tot wanneer zet de database. Alleen `http(s)`, en een link aanpassen of weggooien
+  kan niet (alleen stoppen). Zonder inloggen krijg je alleen het doel van een naam die je al kent.
+- **Een eigen domein** (zoals `go.pureminds.nl`): voeg het domein toe aan het Vercel-project van
+  de server (*Settings* → *Domains*) en zet bij de beheerder van pureminds.nl een CNAME naar
+  Vercel. Oude links op `pure-minds-tool-hub.vercel.app` blijven gewoon werken. Wil je de nieuwe
+  links ook met dat domein laten beginnen, pas dan `short()` aan in `js/links/links.js`.
+- **Kosten:** niets extra. Een link is een paar honderd bytes in de database (gratis: 500 MB),
+  een klik is één aanroep van een functie bij Vercel.
+
 ## E-mailtemplate (Brevo)
 
 `email/pure-minds-email.html` is de huisstijl-template voor e-mails in Brevo
@@ -1441,7 +1488,8 @@ mails.
 - **Instellen of bijwerken:** zet in `.env.local` (nooit in de repo)
   `SUPABASE_ACCESS_TOKEN` (supabase.com → *Account* → *Access Tokens*),
   `BREVO_SMTP_LOGIN`, `BREVO_SMTP_KEY` en `MAIL_FROM`, en draai
-  `npm run supabase`. Dat zet de database (`supabase/teambieb.sql`), de
+  `npm run supabase`. Dat zet de database (`supabase/teambieb.sql` en
+  `supabase/korte-links.sql`), de
   adressen van de hub, de wachtwoordregel, de mailserver en de mails. Opnieuw
   draaien kan altijd.
 - **Wakker blijven:** een gratis Supabase-project slaapt na 7 dagen zonder

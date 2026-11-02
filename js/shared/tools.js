@@ -210,6 +210,17 @@ window.PM_TOOLS = [
     newUntil: '2026-12-01',
   },
   {
+    id: 'links',
+    name: 'URL Verkorter',
+    short: 'korte links',
+    href: 'tools/links.html',
+    description: 'Maak van een lange link een korte, die na 14 tot 60 dagen vanzelf stopt. Met de links van het hele team.',
+    exports: ['korte link', 'kopiëren', 'kliks'],
+    cta: 'maak een korte link',
+    status: 'nieuw',
+    newUntil: '2027-01-15',
+  },
+  {
     id: 'consent-check',
     name: 'Consent Check',
     group: 'techniek',

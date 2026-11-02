@@ -1,9 +1,13 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": ["dub1"],
   "functions": {
     "api/generate.js": { "maxDuration": 300 },
     "api/upload.js": { "maxDuration": 30 }
   },
+  "rewrites": [
+    { "source": "/s/:slug", "destination": "/api/go?slug=:slug" }
+  ],
   "crons": [
     { "path": "/api/keepalive", "schedule": "0 6 * * *" }
   ]

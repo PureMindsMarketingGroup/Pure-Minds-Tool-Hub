@@ -5,7 +5,8 @@
 
    Leest .env.local (nooit in de repo) en zet via de Management API van
    Supabase:
-     1. de database: supabase/teambieb.sql (tabellen, beveiliging, opslag)
+     1. de database: supabase/teambieb.sql (tabellen, beveiliging, opslag) en
+        supabase/korte-links.sql (de URL Verkorter)
      2. het inloggen: de adressen van de hub, wachtwoorden van minstens 10
         tekens, en de mails in het Nederlands
      3. de mailserver (Brevo), als BREVO_SMTP_LOGIN en BREVO_SMTP_KEY er staan
@@ -113,9 +114,11 @@ async function main() {
     process.exit(1);
   }
 
-  // 1. De database
-  const sql = fs.readFileSync(path.join(ROOT, 'supabase', 'teambieb.sql'), 'utf8');
-  await api('/database/query', { method: 'POST', body: { query: sql } });
+  // 1. De database: eerst de bieb (de teamlijst), dan de korte links (die leunen op de teamlijst)
+  for (const file of ['teambieb.sql', 'korte-links.sql']) {
+    const sql = fs.readFileSync(path.join(ROOT, 'supabase', file), 'utf8');
+    await api('/database/query', { method: 'POST', body: { query: sql } });
+  }
   const [{ count }] = await api('/database/query', { method: 'POST', body: { query: 'select count(*)::int as count from public.team' } });
   console.log(`database: klaar (${count} collega's op de teamlijst)`);
 

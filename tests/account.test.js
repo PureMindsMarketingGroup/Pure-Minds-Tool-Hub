@@ -85,7 +85,8 @@ test('supabase-js met een vaste versie en SRI-hash; alleen de publieke sleutel i
   assert.match(src, /cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js@\d+\.\d+\.\d+\/dist\/umd\/supabase\.js/);
   assert.match(src, /integrity: 'sha384-[A-Za-z0-9+/]{64}'/);
   assert.match(A.SUPABASE_KEY, /^sb_publishable_/);
-  const files = ['js/shared/account.js', 'js/login.js', 'uploads/lib/team.js', 'scripts/setup-supabase.mjs', 'supabase/teambieb.sql', 'README.md', 'uploads/README.md'];
+  const files = ['js/shared/account.js', 'js/login.js', 'uploads/lib/team.js', 'scripts/setup-supabase.mjs', 'supabase/teambieb.sql', 'README.md', 'uploads/README.md',
+    'supabase/korte-links.sql', 'uploads/lib/links.js', 'js/links/links.js'];
   for (const f of files) {
     const text = read(f);
     assert.ok(!/sb_secret_[A-Za-z0-9]/.test(text), `${f}: geen geheime sleutel`);

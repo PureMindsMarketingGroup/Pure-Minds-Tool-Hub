@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="nl" data-root="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>URL Verkorter &middot; Pure Minds</title>
+<meta name="description" content="Maak van een lange link een korte, die na 14 tot 60 dagen vanzelf stopt. Met alle korte links van het team en hoe vaak erop geklikt is.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1ab9e2">
+<link rel="icon" type="image/png" href="../assets/brand/favicon.png">
+<!-- Inloggen: zonder sessie meteen naar login.html (js/shared/account.js) -->
+<script src="../js/shared/account.js"></script>
+<link rel="stylesheet" href="../css/global.css">
+<link rel="stylesheet" href="../css/links.css">
+</head>
+<body>
+<div class="bg-deco" aria-hidden="true"></div>
+
+<!-- Cyaan balk, zoals bovenaan pureminds.nl en de andere interne tools -->
+<div class="topstrip">
+  <a href="https://www.pureminds.nl/" target="_blank" rel="noopener">pure minds</a>
+  <span class="topstrip__sep">|</span>interne tool: url verkorter<span class="hide-sm"> voor campagnes, mails en posts</span>
+</div>
+
+<header class="site-header">
+  <div class="container site-header__inner">
+    <div class="site-header__brand">
+      <a href="../index.html" aria-label="Naar de Generator Hub"><img src="../assets/brand/logo/PureMinds-zeshoek-logo-zwart.svg" alt="Pure Minds marketing group" width="80" height="92" class="site-header__logo"></a>
+      <span class="site-header__divider hide-sm" aria-hidden="true"></span>
+      <div class="site-header__title hide-sm">
+        <h1>URL Verkorter</h1>
+        <p>Korte links die vanzelf verlopen.</p>
+      </div>
+    </div>
+    <nav class="toolnav" data-toolnav="links" aria-label="Tools"></nav>
+  </div>
+</header>
+
+<!-- js/links/app.js maakt de links via js/links/links.js (Supabase); de server van de hub
+     (uploads/api/go.js) stuurt door. ?url=<lange link> vult het eerste veld alvast in. -->
+<main class="container links">
+  <div class="links__head">
+    <h2 class="links__title">Maak een korte link<span class="dot">.</span></h2>
+    <p class="links__lead">Plak een lange link, kies hoe lang hij werkt en deel de korte. Na de laatste dag stopt hij vanzelf.</p>
+  </div>
+
+  <div class="links__layout">
+    <section class="card card--accent links__new" aria-label="Nieuwe korte link">
+      <form class="links__form" id="form" novalidate>
+        <div class="field">
+          <label class="field-label" for="lUrl">Lange link</label>
+          <input class="input" id="lUrl" name="url" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://www.pureminds.nl/…" required aria-describedby="lUrlMsg">
+          <p class="links__msg" id="lUrlMsg" aria-live="polite"></p>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="lSlug">Eigen naam <span class="muted">optioneel</span></label>
+          <div class="links__slug">
+            <span class="links__prefix" id="lPrefix"></span>
+            <input class="input" id="lSlug" name="slug" type="text" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="actie-klant" aria-describedby="lPrefix lSlugMsg">
+          </div>
+          <p class="links__msg" id="lSlugMsg" aria-live="polite"></p>
+        </div>
+
+        <fieldset class="field">
+          <legend class="field-label">Hoe lang werkt hij?</legend>
+          <div class="seg seg--4" id="lDays">
+            <input type="radio" name="days" id="lDays14" value="14"><label for="lDays14"><b>14</b> dagen</label>
+            <input type="radio" name="days" id="lDays30" value="30" checked><label for="lDays30"><b>30</b> dagen</label>
+            <input type="radio" name="days" id="lDays45" value="45"><label for="lDays45"><b>45</b> dagen</label>
+            <input type="radio" name="days" id="lDays60" value="60"><label for="lDays60"><b>60</b> dagen</label>
+          </div>
+          <p class="links__msg" id="lUntil"></p>
+        </fieldset>
+
+        <button type="submit" class="btn btn-primary btn-lg links__go" id="lGo"><span data-label>maak de korte link</span></button>
+      </form>
+
+      <div class="links__result" id="result" tabindex="-1" hidden>
+        <p class="links__kicker">je korte link</p>
+        <a class="links__shorturl" id="rLink" href="#" target="_blank" rel="noopener"></a>
+        <div class="links__resultacts">
+          <button type="button" class="btn btn-outline" id="rCopy">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11"/><path d="M5 15V4h11"/></svg>
+            <span data-label>kopieer</span>
+          </button>
+          <button type="button" class="btn btn-quiet" id="rAgain">nog een maken</button>
+        </div>
+        <p class="links__until" id="rUntil"></p>
+        <p class="links__target">gaat naar <a id="rTarget" href="#" target="_blank" rel="noopener"></a></p>
+      </div>
+    </section>
+
+    <section class="links__team" aria-labelledby="teamTitle">
+      <div class="links__teamhead">
+        <h2 class="links__subtitle" id="teamTitle">Links van het team<span class="dot">.</span></h2>
+        <button type="button" class="links__filter" id="mine" aria-pressed="false">van mij</button>
+      </div>
+      <p class="links__count" id="count" aria-live="polite">Laden…</p>
+      <ul class="links__list" id="list" aria-label="Korte links"></ul>
+      <p class="links__empty" id="empty" hidden></p>
+    </section>
+  </div>
+</main>
+
+<noscript><p class="noscript">JavaScript staat uit. Zonder JavaScript kun je geen korte links maken.</p></noscript>
+
+<script src="../js/shared/tools.js"></script>
+<script src="../js/shared/core.js"></script>
+<script src="../js/shared/service.js"></script>
+<script src="../js/links/links.js"></script>
+<script src="../js/links/app.js"></script>
+</body>
+</html>

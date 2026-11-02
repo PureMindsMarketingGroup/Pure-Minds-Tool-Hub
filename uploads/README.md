@@ -1,6 +1,6 @@
 # Server van de Tool Hub (Vercel)
 
-De hub zelf staat op GitHub Pages en heeft geen server. Twee dingen hebben er wel een nodig. Die draaien
+De hub zelf staat op GitHub Pages en heeft geen server. Drie dingen hebben er wel een nodig. Die draaien
 samen in één Vercel-project: deze map `uploads/`.
 
 1. **Foto's en iconen online zetten** voor de Nieuwsbrief Maker (`api/upload.js`). Een e-mail kan alleen
@@ -10,6 +10,10 @@ samen in één Vercel-project: deze map `uploads/`.
    e-mail. Passende foto's zoekt `api/photos.js` bij **Unsplash** (gratis licentie, ook zakelijk; Pexels als
    reserve). Het antwoord is altijd JSON volgens een vast schema (`lib/ai.js`), en de maker zet die JSON in zijn
    eigen velden. Zie [Maken met AI](../README.md#maken-met-ai).
+3. **Korte links doorsturen** voor de URL Verkorter (`api/go.js`): `/s/<naam>` zoekt de link op in Supabase
+   en stuurt de bezoeker door (302, zonder cache), of toont een pagina als hij verlopen, gestopt of onbekend
+   is. Dit is het enige deel dat openbaar is: een korte link moet voor iedereen werken. Zie
+   [URL Verkorter](../README.md#url-verkorter).
 
 Bestanden:
 
@@ -19,10 +23,14 @@ Bestanden:
 - `lib/photos.js`: de zoekvraag en het antwoord van Unsplash en Pexels (alleen foto's van hun eigen beeldserver)
 - `lib/check.js`: alleen vanaf de Tool Hub, alleen JPG en PNG, hoogstens 4 MB
 - `lib/team.js`: alleen een ingelogde collega van de teamlijst (vraagt het aan Supabase, zie hieronder)
+- `api/go.js`: een korte link openen (`GET /s/<naam>` = doorsturen en de klik tellen, `HEAD` = zonder te tellen)
+- `lib/links.js`: de naam uit het adres, de vraag aan Supabase (rpc `open_short_link`) en de pagina's als
+  een link niet (meer) werkt
 - `api/keepalive.js`: houdt Supabase wakker (elke ochtend, de cron in `vercel.json`)
 - `lib/ai.js`: de JSON-schema's per formaat, de technische regels en het verzoek aan Claude
-- `vercel.json`: de AI mag 300 seconden duren (een grote presentatie duurt een minuut of twee), en de cron
-  van `api/keepalive.js`
+- `vercel.json`: de functies draaien in Dublin (`dub1`, naast Supabase in Ierland: korte links gaan zo
+  snel door), de AI mag 300 seconden duren (een grote presentatie duurt een minuut of twee), `/s/<naam>`
+  gaat naar `api/go.js`, en de cron van `api/keepalive.js`
 - `public/index.html`: een korte uitleg als iemand de link opent
 
 **Alleen voor het team.** De hub stuurt bij elk verzoek het inlogbewijs mee van de collega die ingelogd is
@@ -61,7 +69,8 @@ De hub gebruikt dat adres al (`js/shared/service.js`).
    - Optioneel `AI_MODEL` (standaard `claude-opus-5-5`).
 4. **Redeploy:** *Deployments* → de bovenste → *…* → *Redeploy*. Pas dan gelden de instellingen.
 5. **Testen:** `/api/upload` geeft `{"ok":true,"blob":true,...}`, `/api/generate` geeft
-   `{"ok":true,"ai":true,...}` en `/api/photos` geeft `{"ok":true,"photos":true}`.
+   `{"ok":true,"ai":true,...}` en `/api/photos` geeft `{"ok":true,"photos":true}`. `/s/bestaat-niet` geeft
+   de pagina *Deze link bestaat niet* (404).
 
 ## Goed om te weten
 
