@@ -1392,7 +1392,10 @@ kan gebruiken. Zoekmachines slaan de pagina's over (`noindex`).
   niets extra's (geen knop, geen uitleg); alleen de `<head>` blijft achter.
 - **Een collega erbij:** kopieer een bestaande pagina (bijvoorbeeld
   `jim-vleugels.html`) naar `voornaam-achternaam.html` en pas naam, e-mail,
-  dagen en de `utm_source` (`mailvoornaam`) aan. Zet de foto als PNG van
+  werknummer, dagen en de `utm_source` (`mailvoornaam`) aan. Het werknummer
+  staat als `06-1234 5678` met de link `tel:+31612345678`, met het
+  smartphone-icoon (`icoon-mobiel.png`) boven het kantoornummer met de
+  hoorn. Geen werknummer? Laat die regel weg. Zet de foto als PNG van
   318 × 360 px in `assets/handtekeningen/foto-voornaam.png` (wordt getoond op
   106 × 120) en voeg de naam toe aan de lijst in `handtekeningen/index.html`.
 - **Een plaatje vervangen:** Gmail bewaart plaatjes lang. Verhoog dan het getal
